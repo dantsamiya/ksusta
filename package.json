@@ -18,10 +18,16 @@
 		"db:generate": "turbo -F server db:generate",
 		"db:migrate": "turbo -F server db:migrate"
 	},
-	"dependencies": {},
+	"dependencies": {
+		"@libsql/client": "^0.15.15",
+		"dotenv": "^17.2.2",
+		"drizzle-orm": "^0.44.5"
+	},
 	"devDependencies": {
-		"turbo": "^2.5.4",
-		"@biomejs/biome": "^2.2.0"
+		"@biomejs/biome": "^2.2.0",
+		"drizzle-kit": "^0.31.4",
+		"tsx": "^4.20.5",
+		"turbo": "^2.5.4"
 	},
 	"packageManager": "bun@1.2.21"
 }

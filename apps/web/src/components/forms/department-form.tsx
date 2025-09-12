@@ -1,17 +1,28 @@
-import { useForm } from "@tanstack/react-form";
-import { Input } from "../ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "@/utils/orpc";
-import { toast } from "sonner";
-import { Button } from "../ui/button";
-import z from "zod";
-import { DialogContent, DialogTrigger } from "../ui/dialog";
+import { useForm } from "@tanstack/react-form";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Edit } from "lucide-react";
 import { useState } from "react";
-import { Dialog } from "../ui/dialog";
+import { toast } from "sonner";
+import z from "zod";
+import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
 export const DepartmentForm = () => {
   const queryClient = useQueryClient();
+  const { data: courses, isPending } = useQuery(
+    orpc.courses.getAll.queryOptions()
+  );
+
   const adddepartment = useMutation(
     orpc.department.create.mutationOptions({
       onSuccess: () => {
@@ -26,6 +37,9 @@ export const DepartmentForm = () => {
     defaultValues: {
       nameofdepartment: "",
       nameofHOD: "",
+      coursesId: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     },
     onSubmit: ({ value }) => {
       adddepartment.mutate(value);
@@ -39,6 +53,29 @@ export const DepartmentForm = () => {
         form.handleSubmit();
       }}
     >
+      <form.Field name="coursesId">
+        {(field) => (
+          <div>
+            <Label className="mb-1">Courses</Label>
+            <Select
+              disabled={isPending}
+              onValueChange={(e) => field.handleChange(Number(e))}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select courses..." />
+              </SelectTrigger>
+
+              <SelectContent>
+                {courses?.map((d) => (
+                  <SelectItem key={d.id} value={`${d.id}`}>
+                    {d.coursesName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </form.Field>
       <form.Field
         name="nameofdepartment"
         validators={{
@@ -87,14 +124,19 @@ type DepartmentTypes = {
   id: number;
   nameofdepartment?: string;
   nameofHOD?: string;
+  coursesId?: number;
+  updatedAt?: number;
 };
 
 export const UpdateDepartmentForm = ({
   id,
   nameofdepartment,
   nameofHOD,
+  coursesId,
 }: DepartmentTypes) => {
   const [open, onOpenChange] = useState(false);
+
+  const { data: courses } = useQuery(orpc.courses.getAll.queryOptions());
   const queryClient = useQueryClient();
   const updateDepartment = useMutation(
     orpc.department.update.mutationOptions({
@@ -111,6 +153,7 @@ export const UpdateDepartmentForm = ({
     defaultValues: {
       nameofdepartment: nameofdepartment,
       nameofHOD: nameofHOD,
+      coursesId: coursesId,
     },
     onSubmit: ({ value }) => {
       updateDepartment.mutate({
@@ -135,6 +178,27 @@ export const UpdateDepartmentForm = ({
             form.handleSubmit();
           }}
         >
+          <form.Field name="coursesId">
+            {(field) => (
+              <div>
+                <Label className="mb-1">Courses</Label>
+                <Select onValueChange={(e) => field.handleChange(Number(e))}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select courses..." />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {courses?.map((d) => (
+                      <SelectItem key={d.id} value={`${d.id}`}>
+                        {d.coursesName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </form.Field>
+
           <form.Field
             name="nameofdepartment"
             validators={{

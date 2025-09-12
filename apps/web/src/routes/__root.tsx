@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import Header from "../components/header";
 import appCss from "../index.css?url";
+import { Footer } from "@/components/footer";
 export interface RouterAppContext {
   orpc: typeof orpc;
   queryClient: QueryClient;
@@ -46,15 +47,16 @@ function RootDocument() {
   const isFetching = useRouterState({ select: (s) => s.isLoading });
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <div className="grid h-svh grid-rows-[auto_1fr]">
+        <div className="h-svh">
           <Header />
           {isFetching ? <Loader /> : <Outlet />}
         </div>
+        <Footer />
         <Toaster richColors />
         <Scripts />
       </body>

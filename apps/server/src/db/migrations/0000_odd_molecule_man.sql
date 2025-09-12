@@ -59,7 +59,11 @@ CREATE TABLE `courses` (
 CREATE TABLE `department` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`nameofdepartment` text NOT NULL,
-	`nameofHOD` text NOT NULL
+	`nameofHOD` text NOT NULL,
+	`courses_id` integer,
+	`created_at` integer,
+	`updated_at` integer,
+	FOREIGN KEY (`courses_id`) REFERENCES `courses`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `student` (
@@ -68,7 +72,11 @@ CREATE TABLE `student` (
 	`secondName` text,
 	`lastName` text NOT NULL,
 	`admissionNumber` text NOT NULL,
-	`level` integer DEFAULT 100
+	`level` integer DEFAULT 100,
+	`department_id` integer,
+	`created_at` integer,
+	`updated_at` integer,
+	FOREIGN KEY (`department_id`) REFERENCES `department`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE TABLE `todo` (

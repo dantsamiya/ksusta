@@ -21,10 +21,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Trash } from "lucide-react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/student")({
@@ -45,12 +47,24 @@ function RouteComponent() {
       },
     })
   );
+  const navigate = useNavigate();
+  const { data: authUser } = authClient.useSession();
+
+  useEffect(() => {
+    if (!authUser?.session.token) {
+      navigate({ to: "/login" });
+    }
+  }, []);
 
   return isPending ? (
     <Loader />
   ) : (
     <div className="p-4">
-      <Card className="mb-4">
+      <div className="flex justify-end">
+        <StudentForm />
+      </div>
+
+      <Card className="my-4">
         <CardContent>
           <Table>
             <TableCaption>A list of your students.</TableCaption>
@@ -59,36 +73,45 @@ function RouteComponent() {
                 <TableHead>First Name</TableHead>
                 <TableHead>Second Name</TableHead>
                 <TableHead>Last Name</TableHead>
-                <TableHead>ADM No.</TableHead>
+                <TableHead>Department</TableHead>
                 <TableHead>Level</TableHead>
+                <TableHead>ADM No.</TableHead>
+                <TableHead>Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data?.map((students) => (
-                <TableRow key={students.id}>
+                <TableRow key={students.student?.id}>
                   <TableCell className="font-medium">
-                    {students.firstName}
+                    {students.student?.firstName}
                   </TableCell>
                   <TableCell className="font-medium">
-                    {students.secondName ?? "---"}
+                    {students.student?.secondName ?? "---"}
                   </TableCell>
                   <TableCell className="font-medium">
-                    {students.lastName}
+                    {students.student?.lastName}
                   </TableCell>
                   <TableCell className="font-medium">
-                    {students.admissionNumber}
+                    {students.department?.nameofdepartment}
                   </TableCell>
                   <TableCell className="font-medium">
-                    {students.level}
+                    {students.student?.level}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {students.student?.admissionNumber}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {students.student?.updatedAt?.toDateString()}
                   </TableCell>
                   <TableCell>
                     <UpdateStudentForm
-                      id={students.id}
-                      firstName={students.firstName}
-                      admissionNumber={students.admissionNumber}
-                      lastName={students.lastName}
-                      level={Number(students.level)}
-                      secondName={students.secondName as string}
+                      id={students.student?.id as number}
+                      firstName={students.student?.firstName}
+                      admissionNumber={students.student?.admissionNumber}
+                      lastName={students.student?.lastName}
+                      level={Number(students.student?.level)}
+                      secondName={students.student?.secondName as string}
+                      departmentId={Number(students.student?.departmentId)}
                     />
                   </TableCell>
                   <TableCell>
@@ -104,7 +127,9 @@ function RouteComponent() {
                         <DialogFooter>
                           <Button
                             onClick={() => {
-                              deleteStudent.mutate({ id: students.id });
+                              deleteStudent.mutate({
+                                id: students.student?.id as number,
+                              });
                             }}
                             variant={"destructive"}
                           >
@@ -118,11 +143,6 @@ function RouteComponent() {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
-      <Card className="min-w-md m-auto">
-        <CardContent>
-          <StudentForm />
         </CardContent>
       </Card>
     </div>

@@ -6,7 +6,7 @@ import Loader from "@/components/loader";
 import { Card, CardContent } from "@/components/ui/card";
 import { orpc } from "@/utils/orpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Table,
   TableBody,
@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/dialog";
 import { DialogTitle } from "@radix-ui/react-dialog";
 import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/department")({
   component: RouteComponent,
@@ -45,6 +47,14 @@ function RouteComponent() {
       },
     })
   );
+  const navigate = useNavigate();
+  const { data: authUser } = authClient.useSession();
+
+  useEffect(() => {
+    if (!authUser?.session.token) {
+      navigate({ to: "/login" });
+    }
+  }, []);
 
   return isPending ? (
     <Loader />

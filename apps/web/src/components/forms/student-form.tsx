@@ -1,13 +1,19 @@
 import { orpc } from "@/utils/orpc";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import z, { date } from "zod";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
-import { useState } from "react";
 import { Edit } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import z from "zod";
+import { Button } from "../ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTrigger,
+} from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import {
   Select,
   SelectContent,
@@ -15,8 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Label } from "../ui/label";
-import { department } from "../../../../server/src/db/schema/department";
 
 export const StudentForm = () => {
   const queryClient = useQueryClient();
@@ -51,146 +55,159 @@ export const StudentForm = () => {
   });
 
   return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        form.handleSubmit();
-      }}
-    >
-      <form.Field
-        name="firstName"
-        validators={{
-          onChange: z
-            .string()
-            .min(3, { message: "Must be atleast 3 characters" }),
-        }}
-      >
-        {(field) => (
-          <div>
-            <label htmlFor="firstName">First Name*</label>
-            <Input onChange={(e) => field.handleChange(e.target.value)} />
-            <span className="text-red-500 text-xs">
-              {field.state.meta.errors.map((s) => s?.message)}
-            </span>
-          </div>
-        )}
-      </form.Field>
+    <Dialog>
+      <DialogTrigger>
+        <Button>New Student</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogDescription>
+          Fill the form corrected to add new student
+        </DialogDescription>
 
-      <form.Field
-        name="secondName"
-        validators={{
-          onChange: z
-            .string()
-            .min(3, { message: "Must be atleast 3 characters" }),
-        }}
-      >
-        {(field) => (
-          <div>
-            <label htmlFor="secondName">Second Name</label>
-            <Input onChange={(e) => field.handleChange(e.target.value)} />
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+        >
+          <form.Field
+            name="firstName"
+            validators={{
+              onChange: z
+                .string()
+                .min(3, { message: "Must be atleast 3 characters" }),
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="firstName">First Name*</label>
+                <Input onChange={(e) => field.handleChange(e.target.value)} />
+                <span className="text-red-500 text-xs">
+                  {field.state.meta.errors.map((s) => s?.message)}
+                </span>
+              </div>
+            )}
+          </form.Field>
 
-            <span>
-              {" "}
-              <span className="text-red-500 text-xs">
-                {field.state.meta.errors.map((s) => s?.message)}
-              </span>
-            </span>
-          </div>
-        )}
-      </form.Field>
-      <form.Field
-        name="lastName"
-        validators={{
-          onChange: z
-            .string()
-            .min(3, { message: "Must be atleast 3 characters" }),
-        }}
-      >
-        {(field) => (
-          <div>
-            <label htmlFor="lastName">Last Name*</label>
-            <Input onChange={(e) => field.handleChange(e.target.value)} />
-            <span>
-              {" "}
-              <span className="text-red-500 text-xs">
-                {field.state.meta.errors.map((s) => s?.message)}
-              </span>
-            </span>
-          </div>
-        )}
-      </form.Field>
-      <form.Field name="departmentId">
-        {(field) => (
-          <div>
-            <Label className="mb-1">Department</Label>
-            <Select
-              disabled={isPending}
-              onValueChange={(e) => field.handleChange(Number(e))}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select department..." />
-              </SelectTrigger>
+          <form.Field
+            name="secondName"
+            validators={{
+              onChange: z
+                .string()
+                .min(3, { message: "Must be atleast 3 characters" }),
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="secondName">Second Name</label>
+                <Input onChange={(e) => field.handleChange(e.target.value)} />
 
-              <SelectContent>
-                {departments?.map((d) => (
-                  <SelectItem key={d.id} value={`${d.id}`}>
-                    {d.nameofdepartment}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-      </form.Field>
-      <form.Field
-        name="admissionNumber"
-        validators={{
-          onChange: z
-            .string()
-            .min(3, { message: "Must be atleast 3 characters" }),
-        }}
-      >
-        {(field) => (
-          <div>
-            <label htmlFor="admissionNumber">Matrix Number*</label>
-            <Input onChange={(e) => field.handleChange(e.target.value)} />
-            <span>
-              <span className="text-red-500 text-xs">
-                {field.state.meta.errors.map((s) => s?.message)}
-              </span>
-            </span>
-          </div>
-        )}
-      </form.Field>
-      <form.Field
-        name="level"
-        validators={{
-          onChange: z.int().min(3, { message: "Must be atleast 3 characters" }),
-        }}
-      >
-        {(field) => (
-          <div>
-            <label htmlFor="level">Level</label>
-            <Input
-              type="number"
-              onChange={(e) => field.handleChange(Number(e.target.value))}
-            />
-            <span>
-              <span className="text-red-500 text-xs">
-                {field.state.meta.errors.map((s) => s?.message)}
-              </span>
-            </span>
-          </div>
-        )}
-      </form.Field>
+                <span>
+                  {" "}
+                  <span className="text-red-500 text-xs">
+                    {field.state.meta.errors.map((s) => s?.message)}
+                  </span>
+                </span>
+              </div>
+            )}
+          </form.Field>
+          <form.Field
+            name="lastName"
+            validators={{
+              onChange: z
+                .string()
+                .min(3, { message: "Must be atleast 3 characters" }),
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="lastName">Last Name*</label>
+                <Input onChange={(e) => field.handleChange(e.target.value)} />
+                <span>
+                  {" "}
+                  <span className="text-red-500 text-xs">
+                    {field.state.meta.errors.map((s) => s?.message)}
+                  </span>
+                </span>
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="departmentId">
+            {(field) => (
+              <div>
+                <Label className="mb-1">Department</Label>
+                <Select
+                  disabled={isPending}
+                  onValueChange={(e) => field.handleChange(Number(e))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select department..." />
+                  </SelectTrigger>
 
-      <div>
-        <Button type="submit" disabled={form.state.isSubmitting}>
-          Add Student
-        </Button>
-      </div>
-    </form>
+                  <SelectContent>
+                    {departments?.map((d) => (
+                      <SelectItem key={d.id} value={`${d.id}`}>
+                        {d.nameofdepartment}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </form.Field>
+          <form.Field
+            name="admissionNumber"
+            validators={{
+              onChange: z
+                .string()
+                .min(3, { message: "Must be atleast 3 characters" }),
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="admissionNumber">Matrix Number*</label>
+                <Input onChange={(e) => field.handleChange(e.target.value)} />
+                <span>
+                  <span className="text-red-500 text-xs">
+                    {field.state.meta.errors.map((s) => s?.message)}
+                  </span>
+                </span>
+              </div>
+            )}
+          </form.Field>
+          <form.Field
+            name="level"
+            validators={{
+              onChange: z
+                .int()
+                .min(3, { message: "Must be atleast 3 characters" }),
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="level">Level</label>
+                <Input
+                  type="number"
+                  onChange={(e) => field.handleChange(Number(e.target.value))}
+                />
+                <span>
+                  <span className="text-red-500 text-xs">
+                    {field.state.meta.errors.map((s) => s?.message)}
+                  </span>
+                </span>
+              </div>
+            )}
+          </form.Field>
+
+          <div>
+            <Button type="submit" disabled={form.state.isSubmitting}>
+              Add Student
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };
 type StudentTypes = {
@@ -201,7 +218,6 @@ type StudentTypes = {
   admissionNumber?: string;
   level?: number;
   departmentId?: number;
-  updatedAt?: number;
 };
 
 export const UpdateStudentForm = ({
@@ -212,10 +228,11 @@ export const UpdateStudentForm = ({
   admissionNumber,
   level,
   departmentId,
-  updatedAt,
 }: StudentTypes) => {
   const [open, onOpenChange] = useState(false);
-
+  const { data: departments, isPending } = useQuery(
+    orpc.department.getAll.queryOptions()
+  );
   const queryClient = useQueryClient();
   const updateStudent = useMutation(
     orpc.student.update.mutationOptions({
@@ -236,10 +253,10 @@ export const UpdateStudentForm = ({
       admissionNumber: admissionNumber,
       level: level,
       departmentId: departmentId,
-      updatedAt: new Date(`${updatedAt}`),
+      updatedAt: new Date(),
     },
     onSubmit: ({ value }) => {
-      updateStudent.mutate({ ...value, id: id });
+      updateStudent.mutate({ ...value, id: Number(id) });
     },
   });
 
@@ -325,6 +342,29 @@ export const UpdateStudentForm = ({
                     {field.state.meta.errors.map((s) => s?.message)}
                   </span>
                 </span>
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="departmentId">
+            {(field) => (
+              <div>
+                <Label className="mb-1">Department</Label>
+                <Select
+                  disabled={isPending}
+                  onValueChange={(e) => field.handleChange(Number(e))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select department..." />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {departments?.map((d) => (
+                      <SelectItem key={d.id} value={`${d.id}`}>
+                        {d.nameofdepartment}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </form.Field>

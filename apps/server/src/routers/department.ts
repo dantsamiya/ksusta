@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { department } from "@/db/schema/department";
 import { publicProcedure } from "../lib/orpc";
+import { courses } from "@/db/schema/courses";
 
 export const departmentRouter = {
   getAll: publicProcedure.handler(async () => {
@@ -14,6 +15,9 @@ export const departmentRouter = {
       z.object({
         nameofdepartment: z.string().min(1),
         nameofHOD: z.string().min(1),
+        coursesId: z.int().optional(),
+        createdAt: z.date().optional(),
+        updatedAt: z.date().optional(),
       })
     )
     .handler(async ({ input }) => {
@@ -26,6 +30,8 @@ export const departmentRouter = {
         id: z.number(),
         nameofdepartment: z.string().optional(),
         nameofHOD: z.string().optional(),
+        coursesId: z.int().optional(),
+        updatedAt: z.date().optional(),
       })
     )
     .handler(async ({ input }) => {

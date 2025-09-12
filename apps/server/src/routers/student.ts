@@ -7,7 +7,10 @@ import { department } from "@/db/schema/department";
 
 export const studentRouter = {
   getAll: publicProcedure.handler(async () => {
-    return await db.select().from(student);
+    return await db
+      .select()
+      .from(student)
+      .leftJoin(department, eq(student.departmentId, department.id));
   }),
 
   create: publicProcedure
